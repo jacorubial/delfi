@@ -222,13 +222,15 @@ async function sembrar(){const n=window.PLANES.map(planItem);await st.put(n);ite
 $('#menu').innerHTML=I('menu');$('#menu').insertAdjacentHTML('beforebegin',notaBtn(''));$('header').insertAdjacentHTML('beforeend',luces());
 $('#login').insertAdjacentHTML('afterbegin',luces()+lluvia()+['melon','guitarra','rosa','mate','barrita','panuelo1',NAVI?'pino':'castillo','charly'].map((k,i)=>`<img class="lc l${i}" src="img/calcos/${k}.png" alt="">`).join(''));
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
-const visto=()=>{if(online)return !!get('visto-'+yo);try{return !!localStorage.delfiVisto}catch{return false}};
+/* la sorpresa aparece una vez por dispositivo */
+const claveVisto=()=>online?'delfiVisto-'+yo:'delfiVisto';
+const visto=()=>{try{return !!localStorage[claveVisto()]}catch{return false}};
 async function mostrar(){await cargar();if(!online&&!de('plan').length)await sembrar();
   const v=visto(),lg=$('#login');pintar();prepararMusica();
   if(v&&gusto())document.addEventListener('click',e=>{if(!e.target.closest?.('[data-musica]')&&gusto()&&son.paused)sonar()},{once:true});
   if(!v&&!lg.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.activeElement?.blur();lg.classList.add('abre');await pausa(1900)}
   const fin=v?null:presentar();lg.hidden=true;lg.classList.remove('abre');$('#app').hidden=false;
-  if(fin){await fin;if(online)await poner('visto',{},'visto-'+yo).catch(console.error);else try{localStorage.delfiVisto=1}catch{}}}
+  if(fin){await fin;try{localStorage[claveVisto()]=1}catch{}}}
 async function quien(){const{data:{session:s}}=await sb.auth.getSession();if(!s)return false;const m=ok(await sb.from('miembros').select('nombre').eq('user_id',s.user.id).maybeSingle());if(!m){await sb.auth.signOut();throw Error('sin permiso')}yo=m.nombre;return true}
 /* una sola contraseña: se prueba con cada cuenta, primero la de ella */
 async function entrar(b){const le=$('#le'),pw=$('#lp').value;le.textContent='';b.disabled=true;
