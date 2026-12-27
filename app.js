@@ -67,7 +67,7 @@ const borrarBtn=(id,t='Borrar')=>`<button class="b t" data-borrar="${esc(id)}">$
 const ahora=new Date(),NAVI=C.navidad??(ahora.getMonth()===11||(ahora.getMonth()===0&&ahora.getDate()<=6));
 const CAL={melon:'Melón',tajada:'Tajada de melón',guitarra:'Guitarra',barrita:'Barrita proteica Íntegra',charly:'Dibujo de Charly García',panuelo1:'Pañuelito rojo',panuelo2:'Pañuelito celeste',panuelo3:'Pañuelito amarillo',castillo:'Castillo de cuento',rosa:'Rosa encantada',mate:'Mate',corazon:'Corazón',pua:'Púa con nuestras iniciales',pino:'Arbolito de Navidad',gorro:'Gorro navideño',muerdago:'Muérdago'};
 const cal=(k,c='',st='')=>`<button type="button" class="calco ${c}" data-calco="${k}" aria-label="${CAL[k]}" style="${st}"><img src="img/calcos/${k}.png" alt="" draggable="false"></button>`;
-const LUGAR={collage:['corazon','melon'],calendario:[NAVI?'pino':'castillo','rosa'],planes:['mate','barrita'],cartas:['rosa','panuelo1'],mensajes:['pua','charly']};
+const LUGAR={collage:['corazon','melon'],calendario:[NAVI?'pino':'castillo','rosa'],planes:['mate','barrita'],cartas:['rosa','panuelo1']};
 const tit=(t,k)=>`<div class="tit"><h1>${t}</h1>${LUGAR[k].map(x=>cal(x,'ch')).join('')}</div>`;
 const ENMURO=['guitarra','melon','charly','panuelo2','barrita','castillo','mate',NAVI?'muerdago':'corazon'];
 const ENMES=['tajada','corazon','mate','rosa','guitarra','barrita','panuelo2','charly','panuelo3','castillo','melon','pino'];
@@ -79,7 +79,7 @@ const luces=()=>NAVI?`<div class="luces" aria-hidden="true">${Array.from({length
 const lluvia=()=>`<div class="lluvia" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i class="${NAVI&&i%2?'copo':''}" style="left:${(i*61)%100}%;--t:${7+i%5*1.6}s;--d:${-(i*1.7)%11}s;--s:${8+i%4*4}px">${NAVI&&i%2?'':'<svg viewBox="0 0 32 32"><path d="M16 28C6 20 3 15 3 10a6.500 6.500 0 0 1 13-2 6.500 6.500 0 0 1 13 2c0 5-3 10-13 18Z"/></svg>'}</i>`).join('')}</div>`;
 
 /* ---------- vistas ---------- */
-const SEC=[['collage','Collage','collage'],['calendario','Calendario','cal'],['planes','Planes','plan'],['cartas','Cartas','carta'],['mensajes','Mensajes','msj']];
+const SEC=[['collage','Collage','collage'],['calendario','Calendario','cal'],['planes','Planes','plan'],['cartas','Cartas','carta']];
 const hoy=new Date();let mes=[hoy.getFullYear(),hoy.getMonth()],cat='Todos',busca='';
 const ym=(a=mes[0],m=mes[1])=>`${a}-${p2(m+1)}`;
 const agenda=()=>de('plan').filter(x=>x.data.fecha&&!x.data.hecho).sort((a,b)=>(a.data.fecha+(a.data.hora||'')).localeCompare(b.data.fecha+(b.data.hora||'')));
@@ -90,11 +90,10 @@ const mapa=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompon
 const ir=q=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(q);
 const flor=`<svg class="flor" viewBox="0 0 190 260" aria-hidden="true"><path d="M150 0C130 90 90 150 40 230M138 50C110 50 90 40 78 22M122 96c26 8 40 24 46 46M96 146c-28-4-46-18-54-38M72 184c22 6 34 18 40 36"/>${[[78,22],[168,142],[42,108],[112,220],[40,232]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse class="p" cx="${x}" cy="${y-9}" rx="6" ry="10" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')}</svg>`;
 const V={
- inicio(){const f=de('foto'),ps=f.slice(-5),pr=agenda().find(x=>x.data.fecha>=ymd()),m=de('nota').at(-1),c=de('carta').filter(x=>x.author!==yo&&!x.data.abierta);
+ inicio(){const f=de('foto'),ps=f.slice(-5),pr=agenda().find(x=>x.data.fecha>=ymd()),c=de('carta').filter(x=>x.author!==yo&&!x.data.abierta);
   return `<section class="tapa">${flor}<div class="in"><div><h1>Nuestro álbum</h1><p>Un lugar solo para nosotros dos.</p></div>${ps.length?`<div class="pila">${ps.map(x=>pola(x)).join('')}${cal('melon','p1')}${cal('guitarra','p2')}${cal('charly','p3')}${cal(NAVI?'muerdago':'corazon','p4')}</div>`:''}</div></section>
   <section class="sec"><div class="tres">
   <div class="nota"><h2>Próximo plan</h2>${pr?`<h3>${esc(pr.data.t)}</h3><p>${cuando(pr)}</p><button class="b s" data-plan="${esc(pr.id)}">Ver el plan</button>`:`<p>Todavía no le pusieron fecha a ninguno. ¿Y si elige la suerte?</p><button class="b s" data-azar>Elegir uno al azar</button>`}</div>
-  <div class="nota"><h2>Último mensaje</h2>${m?`<p class="carta">${esc(m.data.x)}</p><p class="sua mini">${esc(m.author)}</p>`:'<p>El muro está esperando la primera notita.</p>'}<a class="b s" href="#mensajes">Ir a los mensajes</a></div>
   <div class="nota"><h2>Cartas</h2><p>${c.length?`Tenés ${c.length} ${c.length>1?'cartas cerradas':'carta cerrada'} para abrir en su momento.`:'No tenés cartas sin abrir.'}</p><a class="b s" href="#cartas">Ver las cartas</a></div>
   </div></section>
   <section class="cosas"><h2>Nuestras cosas</h2><div class="hoja">${[['melon','Melones'],['guitarra','La guitarra'],['barrita','Las Íntegra'],['charly','Charly'],['panuelo1','Tus pañuelitos'],['mate','Unos mates'],['castillo','Pelis de Disney'],['rosa','Cuentos'],...(NAVI?[['pino','Navidad']]:[]),['pua','Nosotros']].map(([k,t])=>`<div>${cal(k)}<span>${t}</span></div>`).join('')}</div></section>`},
@@ -117,9 +116,7 @@ const V={
   const id=['me extrañes','tengas un mal día','no puedas dormir','quieras reírte'].filter(t=>!mias.some(x=>x.data.t===t));
   return `<section class="sec"><div class="cab">${tit('Abrir cuando...','cartas')}<button class="b" data-nueva="">${I('mas')}Escribir carta</button></div>
   ${otras.length?`<h2 style="margin-bottom:14px">Para vos</h2><div class="sobres" style="margin-bottom:36px">${otras.map(s).join('')}</div>`:''}
-  <h2 style="margin-bottom:14px">Para ${otro}</h2><div class="sobres">${mias.map(s).join('')}${id.map(t=>`<button class="sobre id" data-nueva="${t}"><span>Escribir "Abrir cuando ${t}"</span></button>`).join('')}</div></section>`},
- mensajes(){const n=[...de('nota')].reverse();return `<section class="sec"><div class="cab">${tit('Mensajes','mensajes')}</div><form class="escribir" id="fNota"><textarea id="nota" maxlength="1000" aria-label="Tu mensaje" placeholder="Dejá una notita..." required></textarea><button class="b">Pegar en el muro</button></form>
-  ${n.length?`<div class="pots">${n.map(x=>`<article class="pot ${x.author==='Jaco'?'j':''}" style="--r:calc(${giro(x.id)}/2)"><p class="carta">${esc(x.data.x)}</p><footer><span>${esc(x.author)}, ${new Date(x.created_at).toLocaleDateString('es-AR',{day:'numeric',month:'long'})}</span>${x.author===yo?borrarBtn(x.id):''}</footer></article>`).join('')}</div>`:'<div class="vacio"><h2>Todavía no hay notitas</h2><p>La primera la podés dejar vos.</p></div>'}</section>`}
+  <h2 style="margin-bottom:14px">Para ${otro}</h2><div class="sobres">${mias.map(s).join('')}${id.map(t=>`<button class="sobre id" data-nueva="${t}"><span>Escribir "Abrir cuando ${t}"</span></button>`).join('')}</div></section>`}
 };
 const llano=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function listaPlanes(){const T=de('plan'),q=llano(busca);const f=T.filter(x=>(cat==='Todos'||(cat==='Hechos'?x.data.hecho:cat==='Con fecha'?x.data.fecha&&!x.data.hecho:x.data.cat===cat))&&llano([x.data.t,x.data.zona,x.data.dir,x.data.d].join(' ')).includes(q)).sort((a,b)=>(!!a.data.hecho-!!b.data.hecho)||((a.data.orden??999)-(b.data.orden??999)));
@@ -203,7 +200,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.
 document.addEventListener('submit',e=>{const f=e.target,b=$('button.b:not([type=button])',f),v=i=>$('#'+i).value.trim(),id=f.dataset.id;e.preventDefault();
   if(f.id==='fLogin')return entrar(b);
   intentar(async()=>{
-   if(f.id==='fNota'){if(!v('nota'))return;await poner('nota',{x:v('nota')});pintar()}
    if(f.id==='fFrase'){await poner(get(id).kind,{frase:v('frase')},id);cerrar();pintar()}
    if(f.id==='fFecha'){if(!v('fe'))return;await poner('plan',{fecha:v('fe'),hora:v('ho'),fechaPor:yo,copa:''},id);verPlan(id);pintar();aviso('Ya está en el calendario')}
    if(f.id==='fCarta'){await poner('carta',{t:v('c-t'),x:v('c-x')},id||undefined);cerrar();pintar()}
