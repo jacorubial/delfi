@@ -93,7 +93,7 @@ const V={
  inicio(){const f=de('foto'),ps=f.slice(-5),pr=agenda().find(x=>x.data.fecha>=ymd()),c=de('carta').filter(x=>x.author!==yo&&!x.data.abierta);
   return `<section class="tapa">${flor}<div class="in"><div><h1>Nuestro álbum</h1><p>Un lugar solo para nosotros dos.</p></div>${ps.length?`<div class="pila">${ps.map(x=>pola(x)).join('')}${cal('melon','p1')}${cal('guitarra','p2')}${cal('charly','p3')}${cal(NAVI?'muerdago':'corazon','p4')}</div>`:''}</div></section>
   <section class="sec"><div class="tres">
-  <div class="nota"><h2>Próximo plan</h2>${pr?`<h3>${esc(pr.data.t)}</h3><p>${cuando(pr)}</p><button class="b s" data-plan="${esc(pr.id)}">Ver el plan</button>`:`<p>Todavía no le pusieron fecha a ninguno. ¿Y si elige la suerte?</p><button class="b s" data-azar>Elegir uno al azar</button>`}</div>
+  <div class="nota"><h2>Próximo plan</h2>${pr?`<h3>${esc(pr.data.t)}</h3><p>${cuando(pr)}</p><button class="b s" data-plan="${esc(pr.id)}">Ver el plan</button>`:`<p>Todavía no le pusieron fecha a ninguno. ¿Y si elige la suerte?</p><button class="b s" data-azar>Ruleta de planes</button>`}</div>
   <div class="nota"><h2>Cartas</h2><p>${c.length?`Tenés ${c.length} ${c.length>1?'cartas cerradas':'carta cerrada'} para abrir en su momento.`:'No tenés cartas sin abrir.'}</p><a class="b s" href="#cartas">Ver las cartas</a></div>
   </div></section>
   <section class="cosas"><h2>Nuestras cosas</h2><div class="hoja">${[['melon','Melones'],['guitarra','La guitarra'],['barrita','Las Íntegra'],['charly','Charly'],['panuelo1','Tus pañuelitos'],['mate','Unos mates'],['castillo','Pelis de Disney'],['rosa','Cuentos'],...(NAVI?[['pino','Navidad']]:[]),['pua','Nosotros']].map(([k,t])=>`<div>${cal(k)}<span>${t}</span></div>`).join('')}</div></section>`},
@@ -109,7 +109,7 @@ const V={
   <p style="margin-top:16px;text-align:center">${fotoBtn('subeMes',x?.data.foto?'Cambiar la foto':'Poner la foto del mes')}</p></div></div>
   <div><div class="mm"><button class="ic" data-anio="-1" aria-label="Año anterior">${I('izq')}</button><h2>${a}</h2><button class="ic" data-anio="1" aria-label="Año siguiente">${I('der')}</button></div><div class="anio">${MES.map((t,i)=>{const y=get('mes-'+ym(a,i));return `<button data-irmes="${i}" aria-pressed="${i===m}"><i ${y?.data.foto?`style="background-image:url('${src(y.data.foto)}')"`:`class="sin" style="background-image:url('img/calcos/${ENMES[i]}.png')"`}></i>${t.slice(0,3)}</button>`}).join('')}</div></div></div></section>`},
  planes(){const T=de('plan'),cs=['Todos','Con fecha',...new Set(T.map(x=>x.data.cat)),'Hechos'];if(!cs.includes(cat))cat='Todos';
-  return `<section class="sec"><div class="cab"><div>${tit('Nuestros planes','planes')}<p class="sua" id="cuenta"></p></div><div class="fila"><button class="b s" data-azar>Elegir al azar</button><button class="b" data-editar="">${I('mas')}Nuevo plan</button></div></div>
+  return `<section class="sec"><div class="cab"><div>${tit('Nuestros planes','planes')}<p class="sua" id="cuenta"></p></div><div class="fila"><button class="b s" data-azar>Ruleta de planes</button><button class="b" data-editar="">${I('mas')}Nuevo plan</button></div></div>
   <div class="chips">${cs.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div><p style="margin-bottom:18px"><input id="busca" type="search" aria-label="Buscar un plan" placeholder="Buscar un plan o un barrio" value="${esc(busca)}"></p><div class="planes" id="listaP"></div></section>`},
  cartas(){const c=[...de('carta')].reverse(),mias=c.filter(x=>x.author===yo),otras=c.filter(x=>x.author!==yo),otro=yo==='Jaco'?'Delfi':'Jaco';
   const s=x=>`<button class="sobre ${x.data.abierta?'ab':''}" data-carta="${esc(x.id)}">${x.data.abierta?'':`<b class="lac">${esc(x.author[0])}</b>`}<span>Abrir cuando ${esc(x.data.t)}</span></button>`;
@@ -131,6 +131,20 @@ addEventListener('hashchange',()=>{cerrar();pintar(1)});
 /* ---------- ventanas ---------- */
 function verFoto(id){const x=get(id);if(!x)return;const L=x.kind==='foto'?[...de('foto')].reverse():[x],i=L.findIndex(y=>y.id===id);
   abrir(`<div class="foto"><img src="${src(x.data.foto)}" alt="${esc(x.data.frase||'Foto de nosotros')}"></div><form id="fFrase" data-id="${esc(id)}" class="campos" style="margin-top:16px"><div><label for="frase">Frase</label><input id="frase" maxlength="80" value="${esc(x.data.frase)}" placeholder="Escribí algo de este día"></div><div class="fila" style="display:flex">${L.length>1?`<button type="button" class="ic" data-foto="${esc(L.at(i-1).id)}" aria-label="Foto anterior">${I('izq')}</button><button type="button" class="ic" data-foto="${esc(L[(i+1)%L.length].id)}" aria-label="Foto siguiente">${I('der')}</button>`:''}<button class="b">Guardar</button>${borrarBtn(id,'Borrar foto')}</div></form>`)}
+/* ---------- ruleta de planes ---------- */
+const COLR=[['#5e1226','#fff'],['#f1d3d2','#3b1720'],['#f0a45d','#3b1720'],['#d99aa2','#3b1720'],['#7d2239','#fff'],['#fbe3b8','#3b1720'],['#2f7d5b','#fff']];
+function ruleta(){const libres=de('plan').filter(x=>!x.data.hecho&&!x.data.fecha);if(!libres.length)return aviso('No quedan planes sin fecha');
+  const cs=['Todos',...new Set(libres.map(x=>x.data.cat).filter(Boolean))],quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let ps=[],ang=0,gira=0;
+  abrir(`<h2>Ruleta de planes</h2><p><label for="r-cat">¿Qué tienen ganas de hacer?</label><select id="r-cat">${cs.map(c=>`<option>${esc(c)}</option>`).join('')}</select></p><div class="rul"><i></i><svg viewBox="-100 -100 200 200" aria-hidden="true"><g></g></svg></div><p class="carta sale" aria-live="polite"></p><div class="fila"><button class="b" id="r-gira">Girar</button><button class="b s" id="r-ver" hidden>Ver el plan</button></div>`,'ruleta');
+  const g=$('g',dlg),sel=$('#r-cat'),bt=$('#r-gira'),ver=$('#r-ver'),sale=$('.sale',dlg);
+  const arma=()=>{const q=libres.filter(x=>sel.value==='Todos'||x.data.cat===sel.value);for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
+    ps=q.slice(0,10);const m=[...ps];while(ps.length<4)ps.push(...m);const n=ps.length,w=2*Math.PI/n,p=(a,k=96)=>`${(k*Math.sin(a)).toFixed(2)} ${(-k*Math.cos(a)).toFixed(2)}`;
+    ang=0;g.style.transition='none';g.style.transform='rotate(0deg)';sale.textContent='';ver.hidden=true;
+    g.innerHTML=ps.map((x,i)=>{const k=i===n-1&&n%7===1?3:i%7,t=x.data.t.replace(/\s*\(.*\)/,''),c=t.length>19?t.slice(0,18).trim()+'…':t;return `<path d="M0 0L${p(i*w)}A96 96 0 0 1 ${p((i+1)*w)}Z" fill="${COLR[k][0]}"/><text x="91" y="0" transform="rotate(${((i+.5)*360/n-90).toFixed(2)})" fill="${COLR[k][1]}">${esc(c)}</text>`}).join('')+'<circle r="13" fill="#fffaf2"/><path d="M0 7C-11-1-5-9 0-3 5-9 11-1 0 7Z" fill="#c8324f"/>'};
+  arma();sel.onchange=arma;
+  bt.onclick=()=>{if(gira)return;if(!ver.hidden)arma();gira=1;bt.disabled=sel.disabled=true;sale.textContent='';const n=ps.length,i=Math.random()*n|0;g.getBoundingClientRect();
+    ang=360*6-(i+.5+(Math.random()-.5)*.7)*360/n;g.style.transition=quieto?'none':'transform 4.2s cubic-bezier(.12,.7,.1,1)';g.style.transform=`rotate(${ang}deg)`;
+    setTimeout(()=>{gira=0;if(!g.isConnected)return;bt.disabled=sel.disabled=false;bt.textContent='Girar de nuevo';sale.textContent='¡Salió '+ps[i].data.t+'!';ver.hidden=false;ver.onclick=()=>verPlan(ps[i].id)},quieto?50:4300)}}
 function verPlan(id){const x=get(id);if(!x)return;const d=x.data,q=d.q||d.dir,otro=x.data.fechaPor&&x.data.fechaPor!==yo;
   const fila=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'';
   abrir(`${fotoPlan(x)}<h2>${esc(d.t)}</h2><p>${esc(d.d)}</p>
@@ -187,7 +201,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.
   else if(h('cat')){cat=d.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));listaPlanes()}
   else if(h('mes')){const q=new Date(mes[0],mes[1]+ +d.mes,1);mes=[q.getFullYear(),q.getMonth()];pintar()}else if(h('anio')){mes[0]+=+d.anio;pintar()}else if(h('irmes')){mes[1]=+d.irmes;pintar(1)}
   else if(h('dia')){const q=de('plan').filter(x=>x.data.fecha===d.dia);if(q.length===1)verPlan(q[0].id);else abrir(`<h2>${lindo(d.dia)}</h2><div class="lista">${q.map(x=>`<button data-plan="${esc(x.id)}">${esc(x.data.t)}</button>`).join('')}</div>`)}
-  else if(h('azar')){const q=de('plan').filter(x=>!x.data.hecho&&!x.data.fecha);q.length?verPlan(q[Math.random()*q.length|0].id):aviso('No quedan planes sin fecha')}
+  else if(h('azar'))ruleta();
   else if(h('copa'))intentar(async()=>{await poner('plan',{copa:yo},d.copa);verPlan(d.copa);pintar()},b);
   else if(h('sinfecha'))intentar(async()=>{await poner('plan',{fecha:'',hora:'',copa:'',fechaPor:''},d.sinfecha);verPlan(d.sinfecha);pintar()},b);
   else if(h('hecho'))intentar(async()=>{await poner('plan',{hecho:true},d.hecho);cerrar();pintar();aviso('¡Un plan menos!')},b);
