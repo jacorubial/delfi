@@ -111,3 +111,4 @@ dialog .x{margin-bottom:-44px}.foto{padding-top:0}.pila{max-width:560px}.marca i
 .mus.ic{background:none;box-shadow:none;padding:0;position:relative;color:#f1d3d2;margin-left:auto;border-radius:50%}.mus.ic::after{content:"";position:absolute;grid-area:1/1;width:30px;height:2px;background:currentColor;transform:rotate(-45deg)}.mus.ic.on{background:#7d2239;color:#fff}.mus.ic.on::after{display:none}.mus.ic.on svg{animation:late 1.5s infinite}
 .ni{position:absolute!important;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;margin:0!important}@media(min-width:761px){.mus.ic:not(.ni){margin-left:0}header{justify-content:flex-start;gap:6px}header nav{margin:auto}}
 .m0{margin-top:44px}
+main:has(.cosas){padding-bottom:0}@media(max-width:760px){.cosas{padding-bottom:110px}}
