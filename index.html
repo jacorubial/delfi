@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Delfi</title>
+<meta name="claude:search" content="Álbum de fotos romántico para dos, estilo scrapbook en papel crema y bordó. Se entra con una contraseña, se abre un sobre lacrado y tiene collage de polaroids, calendario con una foto por mes, lista de planes con mapa, cartas para abrir en cierto momento y un muro de mensajes. También: diario de pareja, álbum compartido.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#5e1226">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icono.png"><link rel="apple-touch-icon" href="icono.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&family=Nunito+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="estilo.css"></head><body>
+<div id="login" hidden><form id="fLogin"><svg class="cor" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C6 20 3 15 3 10a6.500 6.500 0 0 1 13-2 6.500 6.500 0 0 1 13 2c0 5-3 10-13 18Z"/></svg>
+<p class="ti">Delfi, para vos</p><p id="pista"></p><label for="lp">Escribí la contraseña</label><input id="lp" type="password" autocomplete="current-password" autocapitalize="none" required>
+<button class="b">Abrir</button><p id="le" role="alert"></p></form></div>
+<div id="intro" hidden></div>
+<div id="app" hidden>
+<header><a href="#inicio" class="marca"><img src="icono.png" alt="">Delfi</a><nav id="nav" aria-label="Secciones"></nav><button id="menu" class="ic" aria-label="Opciones"></button></header>
+<main id="v"></main></div>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script src="config.js"></script><script src="planes.js"></script><script src="imagenes.js"></script><script src="app.js"></script>
+</body></html>
