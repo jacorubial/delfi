@@ -166,7 +166,7 @@ function verCarta(id,ya){const x=get(id),d=x.data;
 function escribir(t,id=''){const d=get(id)?.data||{t};abrir(`<h2>Una carta</h2><form id="fCarta" data-id="${esc(id)}" class="campos"><div><label for="c-t">Abrir cuando...</label><input id="c-t" required maxlength="60" value="${esc(d.t)}" placeholder="me extrañes"></div><div><label for="c-x">Carta</label><textarea id="c-x" required style="min-height:220px">${esc(d.x)}</textarea></div><button class="b">Cerrar el sobre</button></form>`)}
 const BORRADOR='Delfi:\n\nQuería tener un lugar que fuera solo nuestro, así que lo hice.\n\nAdentro están nuestras fotos, una lista larguísima de planes para hacer juntos y mucho espacio para todo lo que viene.\n\nEspero que te guste.\n\nJaco';
 const intro=()=>get('intro')?.data.x||BORRADOR;
-function opciones(){abrir(`<h2>Opciones</h2><div class="fila" style="margin:14px 0"><button class="b s" data-intro>Ver la introducción</button>${online?'<button class="b t" data-salir>Cerrar sesión</button>':'<button class="b s" data-cero>Repetir la sorpresa desde la contraseña</button><button class="b t" data-quien>Mirar como '+(yo==='Jaco'?'Delfi':'Jaco')+'</button>'}</div>${yo==='Jaco'?`<form id="fIntro" class="campos"><div><label for="i-x">Carta de la introducción</label><textarea id="i-x" required style="min-height:260px">${esc(intro())}</textarea></div><button class="b">Guardar carta</button></form><h3 style="margin:24px 0 8px">Canción de fondo</h3><div class="fila"><label class="b s">${cancion()?'Cambiar canción':'Elegir canción'}<input type="file" accept="audio/*,.mp3" id="subeMusica"></label>${get('musica')?borrarBtn('musica','Quitar canción'):''}</div>`:''}`)}
+function opciones(){abrir(`<h2>Opciones</h2><div class="fila" style="margin:14px 0"><button class="b s" data-intro>Ver la introducción</button>${online?'<button class="b s" data-quienes>Este celular es de '+yo+'. Cambiar</button><button class="b t" data-salir>Cerrar sesión</button>':'<button class="b s" data-cero>Repetir la sorpresa desde la contraseña</button><button class="b t" data-quien>Mirar como '+(yo==='Jaco'?'Delfi':'Jaco')+'</button>'}</div>${yo==='Jaco'?`<form id="fIntro" class="campos"><div><label for="i-x">Carta de la introducción</label><textarea id="i-x" required style="min-height:260px">${esc(intro())}</textarea></div><button class="b">Guardar carta</button></form><h3 style="margin:24px 0 8px">Canción de fondo</h3><div class="fila"><label class="b s">${cancion()?'Cambiar canción':'Elegir canción'}<input type="file" accept="audio/*,.mp3" id="subeMusica"></label>${get('musica')?borrarBtn('musica','Quitar canción'):''}</div>`:''}`)}
 
 /* ---------- música de fondo ---------- */
 const son=new Audio();son.loop=true;son.preload='auto';son.volume=.55;let sonP='',sonando=false;
@@ -196,7 +196,7 @@ function presentar(){return new Promise(listo=>{const el=$('#intro'),quieto=matc
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.target===dlg)return cerrar();if(!b)return;const d=b.dataset,h=k=>k in d;
-  if(b.id==='menu')return opciones();if(clicReal(b,d,h))return;if(h('musica')){if(son.paused){gusto('si');sonar()}else{gusto('no');son.pause()}return}if(h('calco'))return tocar(b);if(h('cerrar'))return cerrar();
+  if(b.id==='menu')return opciones();if(clicReal(b,d,h))return;if(h('soy'))return void soy(d.soy);if(h('quienes'))return preguntarQuien();if(h('musica')){if(son.paused){gusto('si');sonar()}else{gusto('no');son.pause()}return}if(h('calco'))return tocar(b);if(h('cerrar'))return cerrar();
   if(h('borrar')){if(!d.seguro){d.seguro=1;b.textContent='¿Seguro? Tocá otra vez';setTimeout(()=>{delete d.seguro;if(b.isConnected)b.textContent='Borrar'},3500);return}return intentar(async()=>{await sacar(d.borrar);cerrar();pintar();if(d.borrar==='musica')prepararMusica();aviso('Borrado')},b)}
   if(h('foto'))verFoto(d.foto);else if(h('plan'))verPlan(d.plan);else if(h('editar'))editarPlan(d.editar);else if(h('carta'))verCarta(d.carta);else if(h('nueva'))escribir(d.nueva);else if(h('edcarta'))escribir('',d.edcarta);
   else if(h('cat')){cat=d.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));listaPlanes()}
@@ -211,7 +211,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.
   else if(h('preparar'))intentar(async()=>{await sembrar();pintar();aviso('Planes cargados')},b);
   else if(h('intro')){cerrar();presentar()}else if(h('quien')){yo=yo==='Jaco'?'Delfi':'Jaco';cerrar();pintar();aviso('Ahora lo ves como '+yo)}
   else if(h('cero')){try{delete localStorage.delfiVisto}catch{}cerrar();son.pause();son.currentTime=0;$('#lp').value='';$('#app').hidden=true;$('#login').hidden=false}
-  else if(h('salir'))son.pause(),bajaAvisos().then(()=>sb.auth.signOut()).finally(()=>location.reload())});
+  else if(h('salir'))son.pause(),bajaAvisos().then(()=>{try{delete localStorage.delfiQuien}catch{}return sb.auth.signOut()}).finally(()=>location.reload())});
 document.addEventListener('submit',e=>{const f=e.target,b=$('button.b:not([type=button])',f),v=i=>$('#'+i).value.trim(),id=f.dataset.id;e.preventDefault();
   if(f.id==='fLogin')return entrar(b);
   intentar(async()=>{
@@ -269,7 +269,7 @@ function panelAvisos(){if(!online)return'';
   if(!puedePush())return `<div class="rp">${esIOS&&!instalada()?'<p><b>Para que te lleguen los avisos en iPhone:</b> tocá Compartir en Safari, después "Agregar a inicio", y abrí la app desde ese ícono. Ahí te aparece el botón para activarlos.</p>':'<p>Este navegador no permite avisos. En Android usá Chrome; en iPhone, la app agregada a inicio.</p>'}</div>`;
   if(Notification.permission==='denied')return '<div class="rp"><p>Los avisos están bloqueados. Activalos en los ajustes de notificaciones del celular.</p></div>';
   return `<div class="rp"><p>${esc(panelMsg||'Activá los avisos para enterarte cuando sea la hora o cuando '+otra()+' mande la suya.')}</p><button data-avisos>Activar avisos</button></div>`}
-const llamar=async(accion,mas)=>{const{data,error}=await sb.functions.invoke(C.funcion||'avisos',{body:{accion,...mas}});if(error)throw error;return data};
+const llamar=async(accion,mas)=>{const{data,error}=await sb.functions.invoke(C.funcion||'avisos',{body:{accion,quien:yo,...mas}});if(error)throw error;return data};
 const deB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function anotar(){const r=await navigator.serviceWorker.ready,{clave}=await llamar('clave');let s=await r.pushManager.getSubscription();
@@ -283,7 +283,7 @@ function ofrecerAvisos(){let t=0;try{t=+localStorage.delfiAvisosDespues||0}catch
   abrir(`<div class="oa">${I('cam')}<h2>Activá las notificaciones</h2><p>Una vez por día te avisa que es la hora del BeReal, y también cuando ${otra()} te manda su foto.</p><button class="b" data-avisos>Activar notificaciones</button><button class="b t" data-despues>Ahora no</button></div>`)}
 async function activarAvisos(){const p=await Notification.requestPermission();cerrar();if(p!=='granted'){panelMsg='No diste permiso para los avisos. Tocá de nuevo para activarlos.';return pintar()}
   try{await anotar();aviso('¡Avisos activados!')}catch(e){console.error(e);panelMsg='Ya diste el permiso, pero no se pudo terminar de activar. Tocá para probar de nuevo.';aviso('No se pudieron activar los avisos. Probá de nuevo desde BeReal.')}pintar()}
-async function iniciarAvisos(){if(!online||!('serviceWorker'in navigator))return;try{await navigator.serviceWorker.register('sw.js');if(puedePush()&&Notification.permission==='granted'){await anotar();if(vista()==='bereal'&&!dlg.open)pintar()}}catch(e){console.error(e)}}
+async function iniciarAvisos(){if(!online||faltaQuien()||!('serviceWorker'in navigator))return;try{await navigator.serviceWorker.register('sw.js');if(puedePush()&&Notification.permission==='granted'){await anotar();if(vista()==='bereal'&&!dlg.open)pintar()}}catch(e){console.error(e)}}
 async function bajaAvisos(){try{const r=await navigator.serviceWorker?.getRegistration(),s=await r?.pushManager?.getSubscription();if(s){const id='push-'+aB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint))).slice(0,24);if(get(id))await sacar(id);await s.unsubscribe()}}catch(e){console.error(e)}}
 
 /* --- cámara: las dos juntas si el celular deja (Android); si no, una y enseguida la otra (iPhone) --- */
@@ -339,20 +339,28 @@ function clicReal(b,d,h){
   else return false;return true}
 document.addEventListener('change',e=>{if(e.target.id==='r-hora')intentar(async()=>{await poner('ajuste',{hora:+e.target.value},'bereal-hora');pintar();aviso('Horario guardado')})});
 
+/* ---------- quién usa este celular (los dos pueden entrar con la misma contraseña) ---------- */
+let cuenta='';
+const elegido=()=>{try{const q=localStorage.delfiQuien;return q==='Jaco'||q==='Delfi'?q:''}catch{return ''}};
+const faltaQuien=()=>online&&cuenta==='Delfi'&&!elegido();
+function preguntarQuien(){abrir(`<div class="oa qs"><h2>¿Quién usa este celular?</h2><p>Así cada foto y cada carta salen con el nombre correcto.</p><div class="fila"><button class="b" data-soy="Delfi">Soy Delfi</button><button class="b" data-soy="Jaco">Soy Jaco</button></div><p class="sua mini">Se pregunta una sola vez. Después se cambia desde las tres rayitas.</p></div>`)}
+async function soy(q){try{localStorage.delfiQuien=q}catch{}yo=q;cerrar();pintar();prepararMusica();await iniciarAvisos();aviso('¡Hola, '+q+'!');ofrecerAvisos()}
+dlg.addEventListener('close',()=>{if(faltaQuien()&&yo==='Delfi'&&!$('#app').hidden&&$('#intro').hidden)setTimeout(()=>{if(faltaQuien()&&!dlg.open)preguntarQuien()},150)});
+
 /* ---------- arranque ---------- */
 $('#menu').innerHTML=I('menu');$('#menu').insertAdjacentHTML('beforebegin',notaBtn(''));$('header').insertAdjacentHTML('beforeend',luces());
 $('#login').insertAdjacentHTML('afterbegin',luces()+lluvia()+['melon','guitarra','rosa','mate','barrita','panuelo1',NAVI?'pino':'castillo','charly'].map((k,i)=>`<img class="lc l${i}" src="img/calcos/${k}.png" alt="">`).join(''));
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
 /* la sorpresa aparece una vez por dispositivo */
-const claveVisto=()=>online?'delfiVisto-'+yo:'delfiVisto';
+const claveVisto=()=>online?'delfiVisto-'+cuenta:'delfiVisto';
 const visto=()=>{try{return !!localStorage[claveVisto()]}catch{return false}};
 async function mostrar(){await cargar();if(!online&&!de('plan').length)await sembrar();
   const v=visto(),lg=$('#login');pintar();prepararMusica();iniciarAvisos();
   if(v&&gusto())document.addEventListener('click',e=>{if(!e.target.closest?.('[data-musica]')&&gusto()&&son.paused)sonar()},{once:true});
   if(!v&&!lg.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.activeElement?.blur();lg.classList.add('abre');await pausa(1900)}
   const fin=v?null:presentar();lg.hidden=true;lg.classList.remove('abre');$('#app').hidden=false;
-  if(fin){await fin;try{localStorage[claveVisto()]=1}catch{}}ofrecerAvisos()}
-async function quien(){const{data:{session:s}}=await sb.auth.getSession();if(!s)return false;const m=ok(await sb.from('miembros').select('nombre').eq('user_id',s.user.id).maybeSingle());if(!m){await sb.auth.signOut();throw Error('sin permiso')}yo=m.nombre;return true}
+  if(fin){await fin;try{localStorage[claveVisto()]=1}catch{}}faltaQuien()?preguntarQuien():ofrecerAvisos()}
+async function quien(){const{data:{session:s}}=await sb.auth.getSession();if(!s)return false;const m=ok(await sb.from('miembros').select('nombre').eq('user_id',s.user.id).maybeSingle());if(!m){await sb.auth.signOut();throw Error('sin permiso')}cuenta=m.nombre;yo=elegido()||cuenta;return true}
 /* una sola contraseña: se prueba con cada cuenta, primero la de ella */
 async function entrar(b){const le=$('#le'),pw=$('#lp').value;le.textContent='';b.disabled=true;
   try{if(!online){if(C.prueba&&fecha(pw)!==C.prueba){le.textContent='Mmm, esa no es. Probá de nuevo.';return}return await mostrar()}

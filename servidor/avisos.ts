@@ -69,7 +69,7 @@ async function avisar(filtro: (de: string) => boolean, msg: unknown) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
-    const { accion, emoji } = await req.json().catch(() => ({}));
+    const { accion, emoji, quien } = await req.json().catch(() => ({}));
     if (accion === 'momento') { // lo llama la base de datos, una vez por día
       const c = (await db('privado?clave=eq.cron&select=valor'))[0]?.valor;
       if (!c || req.headers.get('x-clave') !== c) return responde({ error: 'no autorizado' }, 401);
@@ -78,9 +78,10 @@ Deno.serve(async (req) => {
     // el resto lo llama la página: tiene que ser uno de los dos
     const u = await fetch(`${URL_SB}/auth/v1/user`, { headers: { apikey: LLAVE, Authorization: req.headers.get('Authorization') || '' } });
     if (!u.ok) { await u.body?.cancel(); return responde({ error: 'no autorizado' }, 401); }
-    const yo = (await db('miembros?select=nombre&user_id=eq.' + (await u.json()).id))[0]?.nombre;
-    if (!yo) return responde({ error: 'no autorizado' }, 403);
-    if (accion === 'clave') return responde({ clave: (await vapid()).pub });
+    const cuenta = (await db('miembros?select=nombre&user_id=eq.' + (await u.json()).id))[0]?.nombre;
+    if (!cuenta) return responde({ error: 'no autorizado' }, 403);
+    const yo = quien === 'Jaco' || quien === 'Delfi' ? quien : cuenta; // los dos pueden usar la misma cuenta
+    if (accion === 'clave') return responde({ clave: (await vapid()).pub, version: 2 });
     if (accion === 'probar') return responde(await avisar((d) => d === yo, { t: '¡Funciona!', x: 'Así te van a llegar los avisos del BeReal.', tag: 'prueba' }));
     if (accion === 'mande') return responde(await avisar((d) => d !== yo, { t: `${yo} mandó su BeReal`, x: 'Entrá a ver qué está haciendo.', tag: 'foto' }));
     if (accion === 'reaccion') return responde(await avisar((d) => d !== yo, { t: `${yo} reaccionó a tu BeReal ${String(emoji || '').slice(0, 8)}`, x: 'Tocá para verlo.', tag: 'reaccion' }));
