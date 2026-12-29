@@ -277,8 +277,12 @@ async function anotar(){const r=await navigator.serviceWorker.ready,{clave}=awai
   s??=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:deB64(clave)});
   const id='push-'+aB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint))).slice(0,24),v=get(id);
   if(v?.data.de!==yo)await poner('push',{de:yo,sub:s.toJSON()},id);avisosOn=true}
-async function activarAvisos(){const p=await Notification.requestPermission();if(p!=='granted'){panelMsg='No diste permiso para los avisos. Tocá de nuevo para activarlos.';return pintar()}
-  try{await anotar();aviso('¡Avisos activados!')}catch(e){console.error(e);panelMsg='Los avisos todavía no están listos en la nube. Probá más tarde.'}pintar()}
+/* al abrir la app, si todavía no eligieron, ofrece activar los avisos (si dicen "ahora no", vuelve a preguntar al otro día) */
+function ofrecerAvisos(){let t=0;try{t=+localStorage.delfiAvisosDespues||0}catch{}
+  if(!puedePush()||(esIOS&&!instalada())||Notification.permission!=='default'||Date.now()<t||dlg.open)return;
+  abrir(`<div class="oa">${I('cam')}<h2>Activá las notificaciones</h2><p>Una vez por día te avisa que es la hora del BeReal, y también cuando ${otra()} te manda su foto.</p><button class="b" data-avisos>Activar notificaciones</button><button class="b t" data-despues>Ahora no</button></div>`)}
+async function activarAvisos(){const p=await Notification.requestPermission();cerrar();if(p!=='granted'){panelMsg='No diste permiso para los avisos. Tocá de nuevo para activarlos.';return pintar()}
+  try{await anotar();aviso('¡Avisos activados!')}catch(e){console.error(e);panelMsg='Ya diste el permiso, pero no se pudo terminar de activar. Tocá para probar de nuevo.';aviso('No se pudieron activar los avisos. Probá de nuevo desde BeReal.')}pintar()}
 async function iniciarAvisos(){if(!online||!('serviceWorker'in navigator))return;try{await navigator.serviceWorker.register('sw.js');if(puedePush()&&Notification.permission==='granted'){await anotar();if(vista()==='bereal'&&!dlg.open)pintar()}}catch(e){console.error(e)}}
 async function bajaAvisos(){try{const r=await navigator.serviceWorker?.getRegistration(),s=await r?.pushManager?.getSubscription();if(s){const id='push-'+aB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint))).slice(0,24);if(get(id))await sacar(id);await s.unsubscribe()}}catch(e){console.error(e)}}
 
@@ -331,7 +335,7 @@ function clicReal(b,d,h){
   else if(h('voltear')){const g=$('.g',b.parentElement),i=$('img',b),t=g.src;g.src=i.src;i.src=t}
   else if(h('emo'))intentar(async()=>{const x=get(d.de),r=x.data.r===d.emo?'':d.emo;await poner('real',{r},x.id);pintar();if(r&&online)llamar('reaccion',{emoji:r}).catch(console.error)},b);
   else if(h('diareal')){const f=de('real').filter(x=>x.data.dia===d.diareal);abrir(`<h2>${lindo(d.diareal)}</h2><div class="rg">${f.map(x=>tarjetaReal(x)).join('')}</div>`,'dr')}
-  else if(h('avisos'))activarAvisos();else if(h('probar'))intentar(async()=>{const r=await llamar('probar');aviso(r.enviados?'Enviado: te tiene que llegar en unos segundos':'No salió ningún aviso. Cerrá la app, abrila y probá de nuevo.')},b);
+  else if(h('avisos'))activarAvisos();else if(h('despues')){try{localStorage.delfiAvisosDespues=Date.now()+864e5}catch{}cerrar()}else if(h('probar'))intentar(async()=>{const r=await llamar('probar');aviso(r.enviados?'Enviado: te tiene que llegar en unos segundos':'No salió ningún aviso. Cerrá la app, abrila y probá de nuevo.')},b);
   else return false;return true}
 document.addEventListener('change',e=>{if(e.target.id==='r-hora')intentar(async()=>{await poner('ajuste',{hora:+e.target.value},'bereal-hora');pintar();aviso('Horario guardado')})});
 
@@ -347,7 +351,7 @@ async function mostrar(){await cargar();if(!online&&!de('plan').length)await sem
   if(v&&gusto())document.addEventListener('click',e=>{if(!e.target.closest?.('[data-musica]')&&gusto()&&son.paused)sonar()},{once:true});
   if(!v&&!lg.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.activeElement?.blur();lg.classList.add('abre');await pausa(1900)}
   const fin=v?null:presentar();lg.hidden=true;lg.classList.remove('abre');$('#app').hidden=false;
-  if(fin){await fin;try{localStorage[claveVisto()]=1}catch{}}}
+  if(fin){await fin;try{localStorage[claveVisto()]=1}catch{}}ofrecerAvisos()}
 async function quien(){const{data:{session:s}}=await sb.auth.getSession();if(!s)return false;const m=ok(await sb.from('miembros').select('nombre').eq('user_id',s.user.id).maybeSingle());if(!m){await sb.auth.signOut();throw Error('sin permiso')}yo=m.nombre;return true}
 /* una sola contraseña: se prueba con cada cuenta, primero la de ella */
 async function entrar(b){const le=$('#le'),pw=$('#lp').value;le.textContent='';b.disabled=true;
