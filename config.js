@@ -4,7 +4,7 @@
 window.CONFIG = {
   url: 'https://gulaagxuttempjupbfli.supabase.co',
   clave: 'sb_publishable_4YxKdhTzgYxf0SjTLUmP1Q_7eBQqoJF',
-  funcion: 'smart-processor', // la función que manda los avisos
+  funcion: 'swift-processor', // la función que manda los avisos
   dominio: 'album-delfi.app',
   pista: 'el día que nos vimos y empezó todo bien por primera vez', // la ve cualquiera que abra el link. No escribas acá la contraseña.
   // navidad: true  -> sacale las barras del principio para dejar los adornos navideños siempre (solos, van del 1/12 al 6/1)
