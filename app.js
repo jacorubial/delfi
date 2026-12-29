@@ -7,7 +7,7 @@ const dia=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
 const lindo=s=>dia(s).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const giro=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))|0;return ((Math.abs(h)%50)/10-2.5).toFixed(1)+'deg'};
-const D={collage:'M4 5h9v11H4zM13 8l7 2-3 10-9-3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',plan:'M12 21c5-6 7-8 7-11a7 7 0 0 0-14 0c0 3 2 5 7 11ZM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z',carta:'M3 6h18v12H3zM3 7l9 6 9-6',msj:'M4 5h16v11H11l-5 4v-4H4z',mas:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',izq:'M15 5l-7 7 7 7',der:'M9 5l7 7-7 7',nota:'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z',menu:'M5 7h14M5 12h14M5 17h14'};
+const D={collage:'M4 5h9v11H4zM13 8l7 2-3 10-9-3',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',plan:'M12 21c5-6 7-8 7-11a7 7 0 0 0-14 0c0 3 2 5 7 11ZM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z',carta:'M3 6h18v12H3zM3 7l9 6 9-6',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z',msj:'M4 5h16v11H11l-5 4v-4H4z',mas:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',izq:'M15 5l-7 7 7 7',der:'M9 5l7 7-7 7',nota:'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z',menu:'M5 7h14M5 12h14M5 17h14'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${D[n]}"/></svg>`;
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 
@@ -33,13 +33,13 @@ const nube={
 };
 const st=online?nube:local;
 const de=k=>items.filter(x=>x.kind===k), get=id=>items.find(x=>x.id===id);
-const rutas=()=>items.flatMap(x=>[x.data.foto,x.data.audio]).filter(p=>p&&!urls[p]);
+const rutas=()=>items.flatMap(x=>[x.data.foto,x.data.foto2,x.data.audio]).filter(p=>p&&!urls[p]);
 async function cargar(){items=await st.all();await st.links([...new Set(rutas())])}
 async function poner(kind,data,id=uid()){
   const v=get(id),n={id,kind,data:{...v?.data,...data},author:v?.author||yo,created_at:v?.created_at||new Date().toISOString()};
   const antes=items;items=v?items.map(x=>x.id===id?n:x):[...items,n];
   try{await st.put([n])}catch(e){items=antes;throw e}
-  const nl=[n.data.foto,n.data.audio].filter(p=>p&&!urls[p]);if(nl.length)await st.links(nl);return n}
+  const nl=[n.data.foto,n.data.foto2,n.data.audio].filter(p=>p&&!urls[p]);if(nl.length)await st.links(nl);return n}
 async function sacar(id){const antes=items;items=items.filter(x=>x.id!==id);try{await st.del(id)}catch(e){items=antes;throw e}}
 /* achica la foto y recorta franjas negras (capturas de pantalla) */
 async function achicar(f){
@@ -79,7 +79,7 @@ const luces=()=>NAVI?`<div class="luces" aria-hidden="true">${Array.from({length
 const lluvia=()=>`<div class="lluvia" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i class="${NAVI&&i%2?'copo':''}" style="left:${(i*61)%100}%;--t:${7+i%5*1.6}s;--d:${-(i*1.7)%11}s;--s:${8+i%4*4}px">${NAVI&&i%2?'':'<svg viewBox="0 0 32 32"><path d="M16 28C6 20 3 15 3 10a6.500 6.500 0 0 1 13-2 6.500 6.500 0 0 1 13 2c0 5-3 10-13 18Z"/></svg>'}</i>`).join('')}</div>`;
 
 /* ---------- vistas ---------- */
-const SEC=[['collage','Collage','collage'],['calendario','Calendario','cal'],['planes','Planes','plan'],['cartas','Cartas','carta']];
+const SEC=[['collage','Collage','collage'],['calendario','Calendario','cal'],['bereal','BeReal','cam'],['planes','Planes','plan'],['cartas','Cartas','carta']];
 const hoy=new Date();let mes=[hoy.getFullYear(),hoy.getMonth()],cat='Todos',busca='';
 const ym=(a=mes[0],m=mes[1])=>`${a}-${p2(m+1)}`;
 const agenda=()=>de('plan').filter(x=>x.data.fecha&&!x.data.hecho).sort((a,b)=>(a.data.fecha+(a.data.hora||'')).localeCompare(b.data.fecha+(b.data.hora||'')));
@@ -90,10 +90,11 @@ const mapa=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompon
 const ir=q=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(q);
 const flor=`<svg class="flor" viewBox="0 0 190 260" aria-hidden="true"><path d="M150 0C130 90 90 150 40 230M138 50C110 50 90 40 78 22M122 96c26 8 40 24 46 46M96 146c-28-4-46-18-54-38M72 184c22 6 34 18 40 36"/>${[[78,22],[168,142],[42,108],[112,220],[40,232]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse class="p" cx="${x}" cy="${y-9}" rx="6" ry="10" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')}</svg>`;
 const V={
- inicio(){const f=de('foto'),ps=f.slice(-5),pr=agenda().find(x=>x.data.fecha>=ymd()),c=de('carta').filter(x=>x.author!==yo&&!x.data.abierta);
+ inicio(){const f=de('foto'),ps=f.slice(-5),pr=agenda().find(x=>x.data.fecha>=ymd()),c=de('carta').filter(x=>x.author!==yo&&!x.data.abierta),hr=de('real').filter(x=>x.data.dia===momento().dia),ella=hr.some(x=>x.author!==yo),yoR=hr.some(x=>x.author===yo),tr=ella&&!yoR?`${otra()} ya mandó la suya. ¡Te toca!`:ella?'Hoy ya se mandaron los dos.':yoR?`Mandaste la tuya. Falta ${otra()}.`:'Una foto de lo que están haciendo, todos los días.';
   return `<section class="tapa">${flor}<div class="in"><div><h1>Nuestro álbum</h1><p>Un lugar solo para nosotros dos.</p></div>${ps.length?`<div class="pila">${ps.map(x=>pola(x)).join('')}${cal('melon','p1')}${cal('guitarra','p2')}${cal('charly','p3')}${cal(NAVI?'muerdago':'corazon','p4')}</div>`:''}</div></section>
   <section class="sec"><div class="tres">
   <div class="nota"><h2>Próximo plan</h2>${pr?`<h3>${esc(pr.data.t)}</h3><p>${cuando(pr)}</p><button class="b s" data-plan="${esc(pr.id)}">Ver el plan</button>`:`<p>Todavía no le pusieron fecha a ninguno. ¿Y si elige la suerte?</p><button class="b s" data-azar>Ruleta de planes</button>`}</div>
+  <div class="nota"><h2>BeReal</h2><p>${tr}</p><a class="b s" href="#bereal">Ver el BeReal</a></div>
   <div class="nota"><h2>Cartas</h2><p>${c.length?`Tenés ${c.length} ${c.length>1?'cartas cerradas':'carta cerrada'} para abrir en su momento.`:'No tenés cartas sin abrir.'}</p><a class="b s" href="#cartas">Ver las cartas</a></div>
   </div></section>
   <section class="cosas"><h2>Nuestras cosas</h2><div class="hoja">${[['melon','Melones'],['guitarra','La guitarra'],['barrita','Las Íntegra'],['charly','Charly'],['panuelo1','Tus pañuelitos'],['mate','Unos mates'],['castillo','Pelis de Disney'],['rosa','Cuentos'],...(NAVI?[['pino','Navidad']]:[]),['pua','Nosotros']].map(([k,t])=>`<div>${cal(k)}<span>${t}</span></div>`).join('')}</div></section>`},
@@ -195,7 +196,7 @@ function presentar(){return new Promise(listo=>{const el=$('#intro'),quieto=matc
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.target===dlg)return cerrar();if(!b)return;const d=b.dataset,h=k=>k in d;
-  if(b.id==='menu')return opciones();if(h('musica')){if(son.paused){gusto('si');sonar()}else{gusto('no');son.pause()}return}if(h('calco'))return tocar(b);if(h('cerrar'))return cerrar();
+  if(b.id==='menu')return opciones();if(clicReal(b,d,h))return;if(h('musica')){if(son.paused){gusto('si');sonar()}else{gusto('no');son.pause()}return}if(h('calco'))return tocar(b);if(h('cerrar'))return cerrar();
   if(h('borrar')){if(!d.seguro){d.seguro=1;b.textContent='¿Seguro? Tocá otra vez';setTimeout(()=>{delete d.seguro;if(b.isConnected)b.textContent='Borrar'},3500);return}return intentar(async()=>{await sacar(d.borrar);cerrar();pintar();if(d.borrar==='musica')prepararMusica();aviso('Borrado')},b)}
   if(h('foto'))verFoto(d.foto);else if(h('plan'))verPlan(d.plan);else if(h('editar'))editarPlan(d.editar);else if(h('carta'))verCarta(d.carta);else if(h('nueva'))escribir(d.nueva);else if(h('edcarta'))escribir('',d.edcarta);
   else if(h('cat')){cat=d.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));listaPlanes()}
@@ -210,7 +211,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.
   else if(h('preparar'))intentar(async()=>{await sembrar();pintar();aviso('Planes cargados')},b);
   else if(h('intro')){cerrar();presentar()}else if(h('quien')){yo=yo==='Jaco'?'Delfi':'Jaco';cerrar();pintar();aviso('Ahora lo ves como '+yo)}
   else if(h('cero')){try{delete localStorage.delfiVisto}catch{}cerrar();son.pause();son.currentTime=0;$('#lp').value='';$('#app').hidden=true;$('#login').hidden=false}
-  else if(h('salir'))son.pause(),sb.auth.signOut().finally(()=>location.reload())});
+  else if(h('salir'))son.pause(),bajaAvisos().then(()=>sb.auth.signOut()).finally(()=>location.reload())});
 document.addEventListener('submit',e=>{const f=e.target,b=$('button.b:not([type=button])',f),v=i=>$('#'+i).value.trim(),id=f.dataset.id;e.preventDefault();
   if(f.id==='fLogin')return entrar(b);
   intentar(async()=>{
@@ -232,6 +233,108 @@ document.addEventListener('change',e=>{const t=e.target,fs=[...(t.files||[])];if
 const planItem=(p,i)=>{const{id,...d}=p;return{id:'plan-'+id,kind:'plan',data:{...d,orden:i},author:'Jaco',created_at:new Date().toISOString()}};
 async function sembrar(){const n=window.PLANES.map(planItem);await st.put(n);items=[...items,...n];if(!online)await local.save()}
 
+/* ---------- BeReal de a dos ---------- */
+const TZ_AR='America/Argentina/Buenos_Aires',TZ_EU='Europe/Madrid',mia=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const hs=(f,tz)=>new Date(f).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz});
+const otra=()=>yo==='Jaco'?'Delfi':'Jaco';
+/* el momento dura desde un aviso hasta el siguiente */
+function momento(){const a=de('aviso').sort((x,y)=>x.id.localeCompare(y.id)).at(-1);
+  if(a&&Date.now()-new Date(a.created_at)<26*36e5)return{dia:a.id.slice(6),desde:new Date(a.created_at).getTime()};
+  return{dia:new Date().toLocaleDateString('en-CA',{timeZone:TZ_AR}),desde:0}}
+const horaAviso=()=>+(get('bereal-hora')?.data.hora??15);
+const enEuropa=h=>{const d=new Date();d.setUTCHours(h+3,0,0,0);return +hs(d,TZ_EU).slice(0,2)};
+const tarde=m=>m==null?'':m<1?'A tiempo':m<60?`${m} min tarde`:`${Math.floor(m/60)} h tarde`;
+const EMO=['❤️','😍','😂','🥹','🔥'];
+function tarjetaReal(x,tapada){const d=x.data,suya=x.author!==yo,h=hs(x.created_at),h2=d.tz&&d.tz!==mia?` · ${hs(x.created_at,d.tz)} allá`:'';
+  return `<article class="rl ${tapada?'tapada':''}"><header><b>${esc(x.author)}</b><span>${h}${h2}${d.tarde!=null?` · ${tarde(d.tarde)}`:''}</span></header>
+  <div class="rf"><img class="g" src="${src(d.foto)}" alt="${tapada?'Foto tapada':'BeReal de '+esc(x.author)}">${d.foto2?`<button class="ch" data-voltear aria-label="Intercambiar las fotos" ${tapada?'disabled':''}><img src="${src(d.foto2)}" alt=""></button>`:''}${tapada?`<div class="velo"><p>Sacá la tuya para ver la de ${esc(x.author)}</p><button class="rb" data-camara>Sacar mi foto</button></div>`:''}</div>
+  ${tapada?'':`${d.frase?`<p class="fr">${esc(d.frase)}</p>`:''}<footer>${suya?EMO.map(e=>`<button data-emo="${e}" data-de="${esc(x.id)}" aria-pressed="${d.r===e}" aria-label="Reaccionar ${e}">${e}</button>`).join(''):`${d.r?`<span class="rr">${esc(d.r)} de ${otra()}</span>`:'<span></span>'}<button class="bo" data-borrar="${esc(x.id)}">Borrar</button>`}</footer>`}</article>`}
+V.bereal=()=>{const m=momento(),T=de('real'),hoyT=T.filter(x=>x.data.dia===m.dia),mias=hoyT.filter(x=>x.author===yo),suyas=hoyT.filter(x=>x.author!==yo),viejas=T.filter(x=>x.data.dia!==m.dia),o=otra();
+  const dias=[...new Set(viejas.map(x=>x.data.dia))].sort().reverse(),orden=a=>[...a].reverse();
+  return `<section class="real"><div class="rt"><h1>BeReal</h1><p>${m.desde?`El aviso de hoy llegó a las ${hs(m.desde)}`:`Hoy el aviso llega entre las ${horaTxt()}`}</p><p class="cuenta" id="cuentaReal" role="timer"></p>
+  <button class="rb gr" data-camara>${I('cam')}${mias.length?'Sacar otra':'Sacar mi BeReal'}</button></div>${panelAvisos()}
+  <div class="rg">${suyas.length?orden(suyas).map(x=>tarjetaReal(x,!mias.length)).join(''):`<div class="rl nada"><p>${o} todavía no mandó la suya.</p></div>`}${orden(mias).map(x=>tarjetaReal(x)).join('')}</div>
+  ${dias.length?`<h2>Días anteriores</h2><div class="rd">${dias.map(d=>{const f=viejas.filter(x=>x.data.dia===d);return `<button data-diareal="${esc(d)}"><span class="par">${['Delfi','Jaco'].map(q=>{const z=f.find(x=>x.author===q);return z?`<img src="${src(z.data.foto)}" alt="${q}" loading="lazy">`:'<i></i>'}).join('')}</span>${dia(d).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</button>`}).join('')}</div>`:''}
+  <details class="ra"><summary>Horario del aviso</summary><label for="r-hora">Llega una vez por día, a los dos en el mismo instante, en un minuto sorpresa dentro de esta hora:</label><select id="r-hora">${Array.from({length:15},(_,i)=>i+8).map(h=>`<option value="${h}" ${h===horaAviso()?'selected':''}>${h} a ${h+1} h en Argentina, ${enEuropa(h)} a ${(enEuropa(h)+1)%24} h en Europa</option>`).join('')}</select><p>La hora de Europa es la de España, Francia, Italia y Alemania.</p></details></section>`};
+const horaTxt=()=>{const d=new Date();d.setUTCHours(horaAviso()+3,0,0,0);const a=+hs(d).slice(0,2);return `${a} y las ${(a+1)%24} h`};
+setInterval(()=>{const e=$('#cuentaReal');if(!e)return;const m=momento(),r=m.desde+12e4-Date.now(),t=m.desde&&r>0&&!de('real').some(x=>x.author===yo&&x.data.dia===m.dia)?`Te quedan ${Math.floor(r/6e4)}:${p2(Math.floor(r/1e3)%60)}`:'';if(e.textContent!==t)e.textContent=t},500);
+
+/* --- avisos al celular --- */
+const esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instalada=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const puedePush=()=>online&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+let avisosOn=false,panelMsg='';
+function panelAvisos(){if(!online)return'';
+  if(avisosOn)return `<div class="rp ok"><p>Avisos activados en este celular</p><button data-probar>Probar</button></div>`;
+  if(!puedePush())return `<div class="rp">${esIOS&&!instalada()?'<p><b>Para que te lleguen los avisos en iPhone:</b> tocá Compartir en Safari, después "Agregar a inicio", y abrí la app desde ese ícono. Ahí te aparece el botón para activarlos.</p>':'<p>Este navegador no permite avisos. En Android usá Chrome; en iPhone, la app agregada a inicio.</p>'}</div>`;
+  if(Notification.permission==='denied')return '<div class="rp"><p>Los avisos están bloqueados. Activalos en los ajustes de notificaciones del celular.</p></div>';
+  return `<div class="rp"><p>${esc(panelMsg||'Activá los avisos para enterarte cuando sea la hora o cuando '+otra()+' mande la suya.')}</p><button data-avisos>Activar avisos</button></div>`}
+const llamar=async(accion,mas)=>{const{data,error}=await sb.functions.invoke('avisos',{body:{accion,...mas}});if(error)throw error;return data};
+const deB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function anotar(){const r=await navigator.serviceWorker.ready,{clave}=await llamar('clave');let s=await r.pushManager.getSubscription();
+  if(s&&s.options.applicationServerKey&&aB64(s.options.applicationServerKey)!==clave){await s.unsubscribe();s=null}
+  s??=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:deB64(clave)});
+  const id='push-'+aB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint))).slice(0,24),v=get(id);
+  if(v?.data.de!==yo)await poner('push',{de:yo,sub:s.toJSON()},id);avisosOn=true}
+async function activarAvisos(){const p=await Notification.requestPermission();if(p!=='granted'){panelMsg='No diste permiso para los avisos. Tocá de nuevo para activarlos.';return pintar()}
+  try{await anotar();aviso('¡Avisos activados!')}catch(e){console.error(e);panelMsg='Los avisos todavía no están listos en la nube. Probá más tarde.'}pintar()}
+async function iniciarAvisos(){if(!online||!('serviceWorker'in navigator))return;try{await navigator.serviceWorker.register('sw.js');if(puedePush()&&Notification.permission==='granted'){await anotar();if(vista()==='bereal'&&!dlg.open)pintar()}}catch(e){console.error(e)}}
+async function bajaAvisos(){try{const r=await navigator.serviceWorker?.getRegistration(),s=await r?.pushManager?.getSubscription();if(s){const id='push-'+aB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint))).slice(0,24);if(get(id))await sacar(id);await s.unsubscribe()}}catch(e){console.error(e)}}
+
+/* --- cámara: las dos juntas si el celular deja (Android); si no, una y enseguida la otra (iPhone) --- */
+let cam=null;
+const pedir=f=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:f},width:{ideal:1920},height:{ideal:1440}}});
+const cortar=s=>s?.getTracks().forEach(t=>t.stop());
+const espera=(p,ms)=>Promise.race([p,new Promise((_,z)=>setTimeout(()=>z(Error('tardó')),ms))]);
+async function ver(v,s){v.srcObject=s;v.muted=true;await v.play().catch(()=>{});await espera(new Promise(r=>{const m=()=>v.videoWidth&&v.readyState>1?r():setTimeout(m,40);m()}),6000)}
+const avanza=async v=>{const a=v.currentTime;await pausa(350);return v.currentTime>a&&!v.srcObject.getVideoTracks()[0].muted&&v.srcObject.active};
+function foto(v){const w=v.videoWidth,h=v.videoHeight,R=3/4,sw=Math.min(w,h*R),sh=sw/R,k=Math.min(1,1200/sw),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(v,(w-sw)/2,(h-sh)/2,sw,sh,0,0,c.width,c.height);
+  return new Promise((a,z)=>c.toBlob(b=>b?a(b):z(Error('No pude sacar la foto.')),'image/jpeg',.86))}
+const contrario=f=>f==='user'?'environment':'user';
+function cerrarCam(){if(!cam)return;cortar(cam.s1);cortar(cam.s2);cam.urls.forEach(u=>URL.revokeObjectURL(u));cam=null}
+dlg.addEventListener('close',cerrarCam);
+async function camara(modo){cerrarCam();const c=cam={f:modo?.f||'environment',dos:modo?.dos??true,urls:[],ocupada:1};
+  abrir(`<h2 class="oc">Sacar BeReal</h2><div class="rf vivo"><video class="g" playsinline muted autoplay></video><video class="ch" playsinline muted autoplay hidden></video><p class="ay" role="status">Abriendo la cámara...</p></div>
+  <div class="cb"><button data-dos aria-pressed="${c.dos}">${c.dos?'2 cámaras':'1 cámara'}</button><button class="dis" data-disparo aria-label="Sacar la foto" disabled></button><button data-girar aria-label="Cambiar entre cámara trasera y frontal">Girar</button></div>`,'cam');
+  const v=$('video.g',dlg),w=$('video.ch',dlg),ay=$('.ay',dlg),sigo=()=>cam===c;
+  if(!navigator.mediaDevices?.getUserMedia)return sinCamara('Este navegador no deja usar la cámara desde acá.');
+  try{const s=await pedir(c.f);if(!sigo())return cortar(s);c.s1=s;v.classList.toggle('esp',c.f==='user');await ver(v,s);if(!sigo())return}
+  catch(e){console.error(e);if(sigo())sinCamara(e.name==='NotAllowedError'?'No diste permiso para usar la cámara. Podés darlo en los ajustes del celular o sacar las fotos así:':'No se pudo abrir la cámara. Podés sacar las fotos así:');return}
+  let juntas='';try{juntas=localStorage.delfiJuntas||''}catch{}
+  if(c.dos&&/Android/.test(navigator.userAgent)&&juntas!=='no'){let bien=false;
+    try{const q=pedir(contrario(c.f));q.then(s=>{if(!sigo()||c.s2===null)cortar(s)},()=>{});const s=await espera(q,3500);if(!sigo())return;c.s2=s;const id=x=>x.getVideoTracks()[0].getSettings().deviceId;if(id(s)!==id(c.s1)){w.classList.toggle('esp',c.f==='environment');w.hidden=false;await ver(w,s);bien=await avanza(v)&&await avanza(w)}}catch(e){console.warn(e)}
+    if(!sigo())return;
+    if(!bien){cortar(c.s2);c.s2=null;w.hidden=true;w.srcObject=null;try{localStorage.delfiJuntas='no'}catch{}if(!await avanza(v)){cortar(c.s1);try{const s=await pedir(c.f);if(!sigo())return cortar(s);c.s1=s;await ver(v,s)}catch{if(sigo())sinCamara('No se pudo abrir la cámara. Podés sacar las fotos así:');return}}}}
+  if(!sigo())return;ay.textContent=!c.dos?'':c.s2?'Las dos cámaras a la vez':`Primero ${c.f==='user'?'la selfie':'lo que ves'}, y enseguida ${c.f==='user'?'lo que ves':'tu selfie'}`;c.ocupada=0;$('.dis',dlg).disabled=false}
+async function disparo(){const c=cam;if(!c||c.ocupada)return;c.ocupada=1;dlg.querySelectorAll('.cb button').forEach(b=>b.disabled=true);const v=$('video.g',dlg),w=$('video.ch',dlg),ay=$('.ay',dlg),marco=$('.rf',dlg);
+  const flash=()=>{marco.classList.remove('fl');void marco.offsetWidth;marco.classList.add('fl')};
+  try{let a,b=null;const cuando=Date.now();flash();
+    if(c.s2)[a,b]=await Promise.all([foto(v),foto(w)]);
+    else{a=await foto(v);if(c.dos){const f2=contrario(c.f),u=URL.createObjectURL(a);c.urls.push(u);marco.insertAdjacentHTML('beforeend',`<img class="ch" src="${u}" alt="">`);ay.textContent=f2==='user'?'¡Ahora vos! Quedate así...':'¡Ahora lo que ves! Quedate así...';ay.classList.add('gde');cortar(c.s1);
+      try{const s=await pedir(f2);if(cam!==c)return cortar(s);c.s1=s;v.classList.toggle('esp',f2==='user');await ver(v,s);await pausa(700);if(cam!==c)return;flash();b=await foto(v)}catch(e){console.warn(e);aviso('La otra cámara no abrió: va con una sola foto')}}}
+    if(cam!==c)return;cortar(c.s1);cortar(c.s2);await pausa(180);if(cam===c)revisar(a,b,cuando)}
+  catch(e){console.error(e);if(cam===c)sinCamara('No pude sacar la foto. Podés probar así:')}}
+function revisar(a,b,cuando){const c=cam;c.a=a;c.b=b;c.cuando=cuando;const u=x=>{const r=URL.createObjectURL(x);c.urls.push(r);return r};
+  abrir(`<h2 class="oc">Revisar</h2><div class="rf"><img class="g" src="${u(a)}" alt="Tu foto">${b?`<button class="ch" data-voltear aria-label="Intercambiar las fotos"><img src="${u(b)}" alt=""></button>`:''}</div><input id="r-frase" maxlength="120" placeholder="¿Qué estás haciendo?" aria-label="Qué estás haciendo"><div class="cb"><button data-repetir>Repetir</button><button class="rb" data-mandar>Mandar a ${otra()}</button></div>`,'cam')}
+/* si la cámara en vivo no anda, usa la cámara del celular */
+function sinCamara(t){const c=cam;if(!c)return;cortar(c.s1);cortar(c.s2);
+  abrir(`<div class="sc"><h2>Sacar BeReal</h2><p>${esc(t)}</p><label class="rb">1. Lo que ves<input type="file" accept="image/*" capture="environment" id="r-a"></label><label class="rb">2. Tu selfie<input type="file" accept="image/*" capture="user" id="r-b"></label><button class="rb" data-listas disabled>Seguir</button></div>`,'cam');
+  for(const k of['a','b'])$('#r-'+k).onchange=async e=>{e.stopPropagation();const f=e.target.files[0],l=e.target.parentElement;if(!f)return;try{c[k]=await achicar(f);l.classList.add('lista');$('[data-listas]',dlg).disabled=false}catch(x){aviso(x.message)}}}
+async function mandar(b){const c=cam;if(!c)return;const frase=$('#r-frase').value.trim();
+  await intentar(async()=>{b.textContent='Mandando...';try{const m=momento(),foto=await st.upload(c.a),foto2=c.b?await st.upload(c.b):'';
+    await poner('real',{foto,foto2,frase,dia:m.dia,tz:mia,tarde:m.desde?Math.max(0,Math.ceil((c.cuando-m.desde-12e4)/6e4)):null});
+    cerrar();if(vista()!=='bereal')location.hash='bereal';else pintar(1);aviso('¡BeReal mandado!');if(online)llamar('mande').catch(console.error)}finally{if(b.isConnected)b.textContent='Mandar a '+otra()}},b)}
+function clicReal(b,d,h){
+  if(h('camara'))camara();else if(h('disparo'))disparo();else if(h('girar'))camara({f:contrario(cam.f),dos:cam.dos});else if(h('dos'))camara({f:cam.f,dos:!cam.dos});else if(h('repetir'))camara({f:cam.f,dos:cam.dos});
+  else if(h('listas')){const a=cam.a||cam.b,z=cam.a?cam.b:null;revisar(a,z,Date.now())}else if(h('mandar'))mandar(b);
+  else if(h('voltear')){const g=$('.g',b.parentElement),i=$('img',b),t=g.src;g.src=i.src;i.src=t}
+  else if(h('emo'))intentar(async()=>{const x=get(d.de),r=x.data.r===d.emo?'':d.emo;await poner('real',{r},x.id);pintar();if(r&&online)llamar('reaccion',{emoji:r}).catch(console.error)},b);
+  else if(h('diareal')){const f=de('real').filter(x=>x.data.dia===d.diareal);abrir(`<h2>${lindo(d.diareal)}</h2><div class="rg">${f.map(x=>tarjetaReal(x)).join('')}</div>`,'dr')}
+  else if(h('avisos'))activarAvisos();else if(h('probar'))intentar(async()=>{const r=await llamar('probar');aviso(r.enviados?'Enviado: te tiene que llegar en unos segundos':'No salió ningún aviso. Cerrá la app, abrila y probá de nuevo.')},b);
+  else return false;return true}
+document.addEventListener('change',e=>{if(e.target.id==='r-hora')intentar(async()=>{await poner('ajuste',{hora:+e.target.value},'bereal-hora');pintar();aviso('Horario guardado')})});
+
 /* ---------- arranque ---------- */
 $('#menu').innerHTML=I('menu');$('#menu').insertAdjacentHTML('beforebegin',notaBtn(''));$('header').insertAdjacentHTML('beforeend',luces());
 $('#login').insertAdjacentHTML('afterbegin',luces()+lluvia()+['melon','guitarra','rosa','mate','barrita','panuelo1',NAVI?'pino':'castillo','charly'].map((k,i)=>`<img class="lc l${i}" src="img/calcos/${k}.png" alt="">`).join(''));
@@ -240,7 +343,7 @@ const pausa=ms=>new Promise(r=>setTimeout(r,ms));
 const claveVisto=()=>online?'delfiVisto-'+yo:'delfiVisto';
 const visto=()=>{try{return !!localStorage[claveVisto()]}catch{return false}};
 async function mostrar(){await cargar();if(!online&&!de('plan').length)await sembrar();
-  const v=visto(),lg=$('#login');pintar();prepararMusica();
+  const v=visto(),lg=$('#login');pintar();prepararMusica();iniciarAvisos();
   if(v&&gusto())document.addEventListener('click',e=>{if(!e.target.closest?.('[data-musica]')&&gusto()&&son.paused)sonar()},{once:true});
   if(!v&&!lg.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.activeElement?.blur();lg.classList.add('abre');await pausa(1900)}
   const fin=v?null:presentar();lg.hidden=true;lg.classList.remove('abre');$('#app').hidden=false;
