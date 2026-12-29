@@ -269,7 +269,7 @@ function panelAvisos(){if(!online)return'';
   if(!puedePush())return `<div class="rp">${esIOS&&!instalada()?'<p><b>Para que te lleguen los avisos en iPhone:</b> tocá Compartir en Safari, después "Agregar a inicio", y abrí la app desde ese ícono. Ahí te aparece el botón para activarlos.</p>':'<p>Este navegador no permite avisos. En Android usá Chrome; en iPhone, la app agregada a inicio.</p>'}</div>`;
   if(Notification.permission==='denied')return '<div class="rp"><p>Los avisos están bloqueados. Activalos en los ajustes de notificaciones del celular.</p></div>';
   return `<div class="rp"><p>${esc(panelMsg||'Activá los avisos para enterarte cuando sea la hora o cuando '+otra()+' mande la suya.')}</p><button data-avisos>Activar avisos</button></div>`}
-const llamar=async(accion,mas)=>{const{data,error}=await sb.functions.invoke('avisos',{body:{accion,...mas}});if(error)throw error;return data};
+const llamar=async(accion,mas)=>{const{data,error}=await sb.functions.invoke(C.funcion||'avisos',{body:{accion,...mas}});if(error)throw error;return data};
 const deB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const aB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function anotar(){const r=await navigator.serviceWorker.ready,{clave}=await llamar('clave');let s=await r.pushManager.getSubscription();

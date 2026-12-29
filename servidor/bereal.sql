@@ -27,7 +27,7 @@ begin
   insert into public.items (id, kind, data, author) values ('aviso-' || dia, 'aviso', '{}', 'Álbum') on conflict (id) do nothing;
   if not found then return; end if;
   perform net.http_post(
-    url := 'https://gulaagxuttempjupbfli.supabase.co/functions/v1/avisos',
+    url := 'https://gulaagxuttempjupbfli.supabase.co/functions/v1/smart-processor',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-clave', secreto),
     body := '{"accion":"momento"}'::jsonb,
     timeout_milliseconds := 20000);
