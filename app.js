@@ -89,9 +89,20 @@ const fotoPlan=x=>{const d=x.data,s=d.foto?urls[d.foto]:d.img;return `<div class
 const mapa=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const ir=q=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(q);
 const flor=`<svg class="flor" viewBox="0 0 190 260" aria-hidden="true"><path d="M150 0C130 90 90 150 40 230M138 50C110 50 90 40 78 22M122 96c26 8 40 24 46 46M96 146c-28-4-46-18-54-38M72 184c22 6 34 18 40 36"/>${[[78,22],[168,142],[42,108],[112,220],[40,232]].map(([x,y])=>[0,72,144,216,288].map(a=>`<ellipse class="p" cx="${x}" cy="${y-9}" rx="6" ry="10" transform="rotate(${a} ${x} ${y})"/>`).join('')).join('')}</svg>`;
+/* ---------- cuenta regresiva para volver a vernos: el día del reencuentro festeja y al otro día desaparece sola ---------- */
+const hoyAR=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'});
+const fechaVuelta=()=>get('reencuentro')?.data.fecha||C.vuelta||'';
+const diasHasta=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const faltaTxt=()=>{const t=Math.max(0,Math.floor((Date.parse(fechaVuelta()+'T00:00:00-03:00')-Date.now())/1000)),u=(n,x)=>`${n} ${x}${n===1?'':'s'}`;return `${u(Math.floor(t/3600),'hora')}, ${u(Math.floor(t/60)%60,'minuto')} y ${u(t%60,'segundo')}`};
+let vueltaDias=null;
+function vuelta(){const f=fechaVuelta(),n=f?diasHasta(hoyAR(),f):-1;vueltaDias=n;if(n<0)return '';
+  if(!n)return `<section class="vta hoy"><h2>¡Hoy nos volvemos a ver!</h2><p>Se terminó la espera.</p>${cal('corazon')}</section>`;
+  const t=diasHasta(C.partida||'2026-12-29',f),p=Math.min(94,Math.max(6,100-n/Math.max(t,n)*100));
+  return `<section class="vta"><h2>Para volver a vernos ${n===1?'falta':'faltan'}</h2><p class="num"><b>${n}</b> ${n===1?'día':'días'}</p><p class="seg" id="faltan" aria-hidden="true">${faltaTxt()}</p><div class="ruta" aria-hidden="true"><span>Europa</span><i><svg viewBox="0 0 24 24" style="left:${p.toFixed(1)}%"><path d="M22 12c0-1-1-1.500-2-1.500h-5L9 2H7l3 8.500H5L3 8H1.500l1 4-1 4H3l2-2.500h5L7 22h2l6-8.500h5c1 0 2-.5 2-1.500Z"/></svg></i><span>Casa</span></div><p class="cdo">${lindo(f)}</p></section>`}
+setInterval(()=>{const e=$('#faltan');if(e)e.textContent=faltaTxt();if(vueltaDias!==null&&vueltaDias>=0&&vista()==='inicio'&&!dlg.open&&!$('#app').hidden&&diasHasta(hoyAR(),fechaVuelta())!==vueltaDias)pintar()},1000);
 const V={
  inicio(){const f=de('foto'),ps=f.slice(-5),pr=agenda().find(x=>x.data.fecha>=ymd()),c=de('carta').filter(x=>x.author!==yo&&!x.data.abierta),hr=de('real').filter(x=>x.data.dia===momento().dia),ella=hr.some(x=>x.author!==yo),yoR=hr.some(x=>x.author===yo),tr=ella&&!yoR?`${otra()} ya mandó la suya. ¡Te toca!`:ella?'Hoy ya se mandaron los dos.':yoR?`Mandaste la tuya. Falta ${otra()}.`:'Una foto de lo que están haciendo, todos los días.';
-  return `<section class="tapa">${flor}<div class="in"><div><h1>Nuestro álbum</h1><p>Un lugar solo para nosotros dos.</p></div>${ps.length?`<div class="pila">${ps.map(x=>pola(x)).join('')}${cal('melon','p1')}${cal('guitarra','p2')}${cal('charly','p3')}${cal(NAVI?'muerdago':'corazon','p4')}</div>`:''}</div></section>
+  return `<section class="tapa">${flor}<div class="in"><div><h1>Nuestro álbum</h1><p>Un lugar solo para nosotros dos.</p></div>${ps.length?`<div class="pila">${ps.map(x=>pola(x)).join('')}${cal('melon','p1')}${cal('guitarra','p2')}${cal('charly','p3')}${cal(NAVI?'muerdago':'corazon','p4')}</div>`:''}</div></section>${vuelta()}
   <section class="sec"><div class="tres">
   <div class="nota"><h2>Próximo plan</h2>${pr?`<h3>${esc(pr.data.t)}</h3><p>${cuando(pr)}</p><button class="b s" data-plan="${esc(pr.id)}">Ver el plan</button>`:`<p>Todavía no le pusieron fecha a ninguno. ¿Y si elige la suerte?</p><button class="b s" data-azar>Ruleta de planes</button>`}</div>
   <div class="nota"><h2>BeReal</h2><p>${tr}</p><a class="b s" href="#bereal">Ver el BeReal</a></div>
@@ -166,7 +177,7 @@ function verCarta(id,ya){const x=get(id),d=x.data;
 function escribir(t,id=''){const d=get(id)?.data||{t};abrir(`<h2>Una carta</h2><form id="fCarta" data-id="${esc(id)}" class="campos"><div><label for="c-t">Abrir cuando...</label><input id="c-t" required maxlength="60" value="${esc(d.t)}" placeholder="me extrañes"></div><div><label for="c-x">Carta</label><textarea id="c-x" required style="min-height:220px">${esc(d.x)}</textarea></div><button class="b">Cerrar el sobre</button></form>`)}
 const BORRADOR='Delfi:\n\nQuería tener un lugar que fuera solo nuestro, así que lo hice.\n\nAdentro están nuestras fotos, una lista larguísima de planes para hacer juntos y mucho espacio para todo lo que viene.\n\nEspero que te guste.\n\nJaco';
 const intro=()=>get('intro')?.data.x||BORRADOR;
-function opciones(){abrir(`<h2>Opciones</h2><div class="fila" style="margin:14px 0"><button class="b s" data-intro>Ver la introducción</button>${online?'<button class="b s" data-quienes>Este celular es de '+yo+'. Cambiar</button><button class="b t" data-salir>Cerrar sesión</button>':'<button class="b s" data-cero>Repetir la sorpresa desde la contraseña</button><button class="b t" data-quien>Mirar como '+(yo==='Jaco'?'Delfi':'Jaco')+'</button>'}</div>${yo==='Jaco'?`<form id="fIntro" class="campos"><div><label for="i-x">Carta de la introducción</label><textarea id="i-x" required style="min-height:260px">${esc(intro())}</textarea></div><button class="b">Guardar carta</button></form><h3 style="margin:24px 0 8px">Canción de fondo</h3><div class="fila"><label class="b s">${cancion()?'Cambiar canción':'Elegir canción'}<input type="file" accept="audio/*,.mp3" id="subeMusica"></label>${get('musica')?borrarBtn('musica','Quitar canción'):''}</div>`:''}`)}
+function opciones(){abrir(`<h2>Opciones</h2><div class="fila" style="margin:14px 0"><button class="b s" data-intro>Ver la introducción</button>${online?'<button class="b s" data-quienes>Este celular es de '+yo+'. Cambiar</button><button class="b t" data-salir>Cerrar sesión</button>':'<button class="b s" data-cero>Repetir la sorpresa desde la contraseña</button><button class="b t" data-quien>Mirar como '+(yo==='Jaco'?'Delfi':'Jaco')+'</button>'}</div><p style="margin-bottom:20px"><label for="o-vta">Día en que nos volvemos a ver</label><input type="date" id="o-vta" value="${esc(fechaVuelta())}"></p>${yo==='Jaco'?`<form id="fIntro" class="campos"><div><label for="i-x">Carta de la introducción</label><textarea id="i-x" required style="min-height:260px">${esc(intro())}</textarea></div><button class="b">Guardar carta</button></form><h3 style="margin:24px 0 8px">Canción de fondo</h3><div class="fila"><label class="b s">${cancion()?'Cambiar canción':'Elegir canción'}<input type="file" accept="audio/*,.mp3" id="subeMusica"></label>${get('musica')?borrarBtn('musica','Quitar canción'):''}</div>`:''}`)}
 
 /* ---------- música de fondo ---------- */
 const son=new Audio();son.loop=true;son.preload='auto';son.volume=.55;let sonP='',sonando=false;
@@ -196,7 +207,7 @@ function presentar(){return new Promise(listo=>{const el=$('#intro'),quieto=matc
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(e.target===dlg)return cerrar();if(!b)return;const d=b.dataset,h=k=>k in d;
-  if(b.id==='menu')return opciones();if(clicReal(b,d,h))return;if(h('soy'))return void soy(d.soy);if(h('quienes'))return preguntarQuien();if(h('musica')){if(son.paused){gusto('si');sonar()}else{gusto('no');son.pause()}return}if(h('calco'))return tocar(b);if(h('cerrar'))return cerrar();
+  if(b.id==='menu')return opciones();if(h('actualizar'))return void actualizar(b);if(clicReal(b,d,h))return;if(h('soy'))return void soy(d.soy);if(h('quienes'))return preguntarQuien();if(h('musica')){if(son.paused){gusto('si');sonar()}else{gusto('no');son.pause()}return}if(h('calco'))return tocar(b);if(h('cerrar'))return cerrar();
   if(h('borrar')){if(!d.seguro){d.seguro=1;b.textContent='¿Seguro? Tocá otra vez';setTimeout(()=>{delete d.seguro;if(b.isConnected)b.textContent='Borrar'},3500);return}return intentar(async()=>{await sacar(d.borrar);cerrar();pintar();if(d.borrar==='musica')prepararMusica();aviso('Borrado')},b)}
   if(h('foto'))verFoto(d.foto);else if(h('plan'))verPlan(d.plan);else if(h('editar'))editarPlan(d.editar);else if(h('carta'))verCarta(d.carta);else if(h('nueva'))escribir(d.nueva);else if(h('edcarta'))escribir('',d.edcarta);
   else if(h('cat')){cat=d.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));listaPlanes()}
@@ -337,7 +348,7 @@ function clicReal(b,d,h){
   else if(h('diareal')){const f=de('real').filter(x=>x.data.dia===d.diareal);abrir(`<h2>${lindo(d.diareal)}</h2><div class="rg">${f.map(x=>tarjetaReal(x)).join('')}</div>`,'dr')}
   else if(h('avisos'))activarAvisos();else if(h('despues')){try{localStorage.delfiAvisosDespues=Date.now()+864e5}catch{}cerrar()}else if(h('probar'))intentar(async()=>{const r=await llamar('probar');aviso(r.enviados?'Enviado: te tiene que llegar en unos segundos':'No salió ningún aviso. Cerrá la app, abrila y probá de nuevo.')},b);
   else return false;return true}
-document.addEventListener('change',e=>{if(e.target.id==='r-hora')intentar(async()=>{await poner('ajuste',{hora:+e.target.value},'bereal-hora');pintar();aviso('Horario guardado')})});
+document.addEventListener('change',e=>{if(e.target.id==='o-vta'&&/^20\d\d-\d\d-\d\d$/.test(e.target.value))intentar(async()=>{await poner('ajuste',{fecha:e.target.value},'reencuentro');pintar();aviso('Cuenta regresiva actualizada')});if(e.target.id==='r-hora')intentar(async()=>{await poner('ajuste',{hora:+e.target.value},'bereal-hora');pintar();aviso('Horario guardado')})});
 
 /* ---------- quién usa este celular (los dos pueden entrar con la misma contraseña) ---------- */
 let cuenta='';
@@ -346,6 +357,16 @@ const faltaQuien=()=>online&&cuenta==='Delfi'&&!elegido();
 function preguntarQuien(){abrir(`<div class="oa qs"><h2>¿Quién usa este celular?</h2><p>Así cada foto y cada carta salen con el nombre correcto.</p><div class="fila"><button class="b" data-soy="Delfi">Soy Delfi</button><button class="b" data-soy="Jaco">Soy Jaco</button></div><p class="sua mini">Se pregunta una sola vez. Después se cambia desde las tres rayitas.</p></div>`)}
 async function soy(q){try{localStorage.delfiQuien=q}catch{}yo=q;cerrar();pintar();prepararMusica();await iniciarAvisos();aviso('¡Hola, '+q+'!');ofrecerAvisos()}
 dlg.addEventListener('close',()=>{if(faltaQuien()&&yo==='Delfi'&&!$('#app').hidden&&$('#intro').hidden)setTimeout(()=>{if(faltaQuien()&&!dlg.open)preguntarQuien()},150)});
+
+/* ---------- versión nueva: avisa abajo y se actualiza con un toque, sin reinstalar ---------- */
+const VERSION='20261230160652';let mirado=0;
+async function mirarVersion(){if(!online||document.hidden||$('#nueva')||Date.now()-mirado<6e4)return;mirado=Date.now();
+  try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
+    if(v&&v!==VERSION&&!$('#nueva'))$('#app').insertAdjacentHTML('beforeend','<div id="nueva" role="status"><p>Hay una nueva versión</p><button data-actualizar>Actualizar</button></div>')}catch{}}
+async function actualizar(b){b.disabled=true;b.textContent='Actualizando...';
+  try{await Promise.all(['./','index.html','app.js','estilo.css','config.js','planes.js','imagenes.js','supabase.js','manifest.json','version.json'].map(async f=>{const r=await fetch(f,{cache:'reload'});if(!r.ok)throw Error(f);await r.arrayBuffer()}));location.reload()}
+  catch(e){console.error(e);b.disabled=false;b.textContent='Actualizar';aviso('No se pudo actualizar. Revisá la conexión y probá de nuevo.')}}
+mirarVersion();setInterval(mirarVersion,3e5);addEventListener('focus',mirarVersion);document.addEventListener('visibilitychange',mirarVersion);
 
 /* ---------- arranque ---------- */
 $('#menu').innerHTML=I('menu');$('#menu').insertAdjacentHTML('beforebegin',notaBtn(''));$('header').insertAdjacentHTML('beforeend',luces());
