@@ -336,10 +336,14 @@ function revisar(a,b,cuando){const c=cam;c.a=a;c.b=b;c.cuando=cuando;const u=x=>
 function sinCamara(t){const c=cam;if(!c)return;cortar(c.s1);cortar(c.s2);
   abrir(`<div class="sc"><h2>Sacar BeReal</h2><p>${esc(t)}</p><label class="rb">1. Lo que ves<input type="file" accept="image/*" capture="environment" id="r-a"></label><label class="rb">2. Tu selfie<input type="file" accept="image/*" capture="user" id="r-b"></label><button class="rb" data-listas disabled>Seguir</button></div>`,'cam');
   for(const k of['a','b'])$('#r-'+k).onchange=async e=>{e.stopPropagation();const f=e.target.files[0],l=e.target.parentElement;if(!f)return;try{c[k]=await achicar(f);l.classList.add('lista');$('[data-listas]',dlg).disabled=false}catch(x){aviso(x.message)}}}
+/* le avisa al otro, reintenta si falla y cuenta cómo salió */
+async function avisarAlOtro(){const o=otra();for(let i=0;i<3;i++){try{const r=await llamar('mande');
+      return aviso(r.enviados?`¡BeReal mandado! Le avisamos a ${o}`:r.celulares?`Tu foto se mandó, pero el aviso no le llegó a ${o}`:`Tu foto se mandó. ${o} todavía no activó las notificaciones`)}catch(e){console.error(e);if(i<2)await pausa(1500*(i+1))}}
+  aviso(`Tu foto se mandó, pero no se pudo avisar a ${o}`)}
 async function mandar(b){const c=cam;if(!c)return;const frase=$('#r-frase').value.trim();
   await intentar(async()=>{b.textContent='Mandando...';try{const m=momento(),foto=await st.upload(c.a),foto2=c.b?await st.upload(c.b):'';
     await poner('real',{foto,foto2,frase,dia:m.dia,tz:mia,tarde:m.desde?Math.max(0,Math.ceil((c.cuando-m.desde-12e4)/6e4)):null});
-    cerrar();if(vista()!=='bereal')location.hash='bereal';else pintar(1);aviso('¡BeReal mandado!');if(online)llamar('mande').catch(console.error)}finally{if(b.isConnected)b.textContent='Mandar a '+otra()}},b)}
+    cerrar();if(vista()!=='bereal')location.hash='bereal';else pintar(1);aviso('¡BeReal mandado!');if(online)avisarAlOtro()}finally{if(b.isConnected)b.textContent='Mandar a '+otra()}},b)}
 function clicReal(b,d,h){
   if(h('camara'))camara();else if(h('disparo'))disparo();else if(h('girar'))camara({f:contrario(cam.f),dos:cam.dos});else if(h('dos'))camara({f:cam.f,dos:!cam.dos});else if(h('repetir'))camara({f:cam.f,dos:cam.dos});
   else if(h('listas')){const a=cam.a||cam.b,z=cam.a?cam.b:null;revisar(a,z,Date.now())}else if(h('mandar'))mandar(b);
@@ -359,7 +363,7 @@ async function soy(q){try{localStorage.delfiQuien=q}catch{}yo=q;cerrar();pintar(
 dlg.addEventListener('close',()=>{if(faltaQuien()&&yo==='Delfi'&&!$('#app').hidden&&$('#intro').hidden)setTimeout(()=>{if(faltaQuien()&&!dlg.open)preguntarQuien()},150)});
 
 /* ---------- versión nueva: avisa abajo y se actualiza con un toque, sin reinstalar ---------- */
-const VERSION='20261230160652';let mirado=0;
+const VERSION='20261230215015';let mirado=0;
 async function mirarVersion(){if(!online||document.hidden||$('#nueva')||Date.now()-mirado<6e4)return;mirado=Date.now();
   try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const{v}=await r.json();
     if(v&&v!==VERSION&&!$('#nueva'))$('#app').insertAdjacentHTML('beforeend','<div id="nueva" role="status"><p>Hay una nueva versión</p><button data-actualizar>Actualizar</button></div>')}catch{}}
